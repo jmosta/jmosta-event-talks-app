@@ -17,6 +17,8 @@ let state = {
 // DOM Elements
 const DOM = {
     refreshBtn: document.getElementById('refresh-btn'),
+    exportCsvBtn: document.getElementById('export-csv-btn'),
+    themeToggleBtn: document.getElementById('theme-toggle-btn'),
     refreshSpinner: document.getElementById('refresh-spinner'),
     lastUpdatedTime: document.getElementById('last-updated-time'),
     searchInput: document.getElementById('search-input'),
@@ -46,6 +48,7 @@ const DOM = {
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     setupEventListeners();
     fetchUpdates(false); // Initial load (loads cached data first)
 });
@@ -56,6 +59,12 @@ function setupEventListeners() {
     DOM.refreshBtn.addEventListener('click', () => {
         fetchUpdates(true); // Force refresh
     });
+
+    // Export CSV Button
+    DOM.exportCsvBtn.addEventListener('click', exportToCSV);
+
+    // Theme Toggle Button
+    DOM.themeToggleBtn.addEventListener('click', toggleTheme);
 
     // Search Input
     DOM.searchInput.addEventListener('input', (e) => {
@@ -265,6 +274,9 @@ function renderFeed() {
                 ${update.html}
             </div>
             <div class="card-actions">
+                <button class="btn btn-secondary btn-card-action btn-copy-text" title="Copy release note text to clipboard">
+                    <i class="fa-regular fa-copy"></i> Copy Text
+                </button>
                 <button class="btn btn-secondary btn-card-action btn-copy-link" title="Copy link to this specific update">
                     <i class="fa-solid fa-link"></i> Copy Link
                 </button>
@@ -275,6 +287,11 @@ function renderFeed() {
         `;
 
         // Action button event handlers
+        card.querySelector('.btn-copy-text').addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyTextToClipboard(update.text);
+        });
+
         card.querySelector('.btn-copy-link').addEventListener('click', (e) => {
             e.stopPropagation();
             copyLinkToClipboard(update.link);
@@ -469,4 +486,67 @@ function publishTweetToTwitter() {
     window.open(intentUrl, '_blank', 'noopener,noreferrer');
     showToast('Opening Twitter composer...', 'info');
     hideTweetModal();
+}
+
+// Copy Text to Clipboard
+function copyTextToClipboard(text) {
+    navigator.clipboard.writeText(text)
+        .then(() => showToast('Release note text copied to clipboard!', 'success'))
+        .catch(err => {
+            console.error('Could not copy text:', err);
+            showToast('Failed to copy text.', 'error');
+        });
+}
+
+// Export currently displayed release notes to CSV
+function exportToCSV() {
+    if (state.filteredUpdates.length === 0) {
+        showToast('No updates to export.', 'error');
+        return;
+    }
+
+    const headers = ['ID', 'Date', 'Updated Timestamp', 'Type', 'Link', 'Content'];
+    const rows = state.filteredUpdates.map(u => [
+        u.id,
+        u.date,
+        u.updated,
+        u.type,
+        u.link,
+        u.text
+    ]);
+
+    const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(val => `"${(val || '').replace(/"/g, '""')}"`).join(','))
+    ].join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    const dateStr = new Date().toISOString().slice(0, 10);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `bigquery_release_notes_${dateStr}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Successfully exported ${state.filteredUpdates.length} updates to CSV!`, 'success');
+}
+
+// Initialize theme from localStorage
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.documentElement.classList.add('light-theme');
+    } else {
+        document.documentElement.classList.remove('light-theme');
+    }
+}
+
+// Toggle between light and dark themes
+function toggleTheme() {
+    const isLight = document.documentElement.classList.toggle('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    showToast(`${isLight ? 'Light' : 'Dark'} mode activated!`, 'success');
 }

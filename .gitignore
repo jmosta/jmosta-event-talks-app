@@ -29,17 +29,40 @@ share/python-wheels/
 venv/
 ENV/
 env/
+.venv/
+
+# Flask instance folder
+instance/
 
 # IDEs and editors
 .idea/
 .vscode/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # OS files
 .DS_Store
 Thumbs.db
+Desktop.ini
 
-# Environments
+# Environments / Secrets
 .env
-.venv
+.env.*
+!.env.example
+*.env
+
+# Logs and databases
+*.log
+*.sqlite
+*.db
+
+# Testing / coverage
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

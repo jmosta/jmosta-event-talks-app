@@ -52,6 +52,151 @@
     --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+:root.light-theme {
+    --bg-color: hsl(220, 20%, 97%);
+    --bg-gradient: radial-gradient(circle at 50% 50%, hsl(220, 20%, 98%) 0%, hsl(220, 20%, 94%) 100%);
+    --surface-color: rgba(255, 255, 255, 0.75);
+    --surface-hover: rgba(255, 255, 255, 0.95);
+    --surface-solid: #ffffff;
+    --card-border: rgba(0, 0, 0, 0.08);
+    --card-border-hover: rgba(59, 130, 246, 0.45);
+    --card-border-active: rgba(59, 130, 246, 0.8);
+    
+    --text-primary: hsl(222, 47%, 12%);
+    --text-secondary: hsl(220, 15%, 38%);
+    --text-muted: hsl(220, 10%, 55%);
+    
+    --primary: hsl(217, 91%, 56%);
+    --primary-hover: hsl(217, 91%, 50%);
+    --primary-glow: rgba(59, 130, 246, 0.15);
+    
+    --twitter-blue: #1d9bf0;
+    --twitter-hover: #1a8cd8;
+    --twitter-glow: rgba(29, 155, 240, 0.12);
+    
+    --feature-bg: rgba(16, 185, 129, 0.08);
+    --feature-color: #065f46;
+    --feature-border: rgba(16, 185, 129, 0.25);
+    
+    --issue-bg: rgba(239, 68, 68, 0.08);
+    --issue-color: #991b1b;
+    --issue-border: rgba(239, 68, 68, 0.25);
+    
+    --deprecation-bg: rgba(168, 85, 247, 0.08);
+    --deprecation-color: #6b21a8;
+    --deprecation-border: rgba(168, 85, 247, 0.25);
+    
+    --changed-bg: rgba(14, 165, 233, 0.08);
+    --changed-color: #075985;
+    --changed-border: rgba(14, 165, 233, 0.25);
+    
+    --default-bg: rgba(107, 114, 128, 0.08);
+    --default-color: #374151;
+    --default-border: rgba(107, 114, 128, 0.25);
+
+    --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 30px -5px rgba(0, 0, 0, 0.12);
+}
+
+:root.light-theme .glow-bg-1, 
+:root.light-theme .glow-bg-2 {
+    opacity: 0.07;
+}
+
+:root.light-theme .input-icon-wrapper input {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+:root.light-theme .input-icon-wrapper input:focus {
+    background: rgba(0, 0, 0, 0.01);
+}
+
+:root.light-theme .update-card.selected {
+    background: rgba(59, 130, 246, 0.08);
+}
+
+:root.light-theme .card:hover {
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
+:root.light-theme .skeleton-card {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+:root.light-theme .skeleton-card::after {
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.03) 20%,
+        rgba(0, 0, 0, 0.06) 60%,
+        rgba(0, 0, 0, 0) 100%
+    );
+}
+
+:root.light-theme .modal-container {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+:root.light-theme .source-update-preview {
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+:root.light-theme .modal-body textarea {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: var(--text-primary);
+}
+
+:root.light-theme .checkmark {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+:root.light-theme .checkbox-container:hover input ~ .checkmark {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+:root.light-theme .modal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(0, 0, 0, 0.02);
+}
+
+:root.light-theme .btn-secondary {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--card-border);
+}
+
+:root.light-theme .btn-secondary:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+/* Theme Toggle Button Specific Styles */
+.btn-theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+}
+
+#theme-toggle-btn .icon-sun {
+    display: none;
+}
+
+#theme-toggle-btn .icon-moon {
+    display: inline-block;
+}
+
+:root.light-theme #theme-toggle-btn .icon-sun {
+    display: inline-block;
+}
+
+:root.light-theme #theme-toggle-btn .icon-moon {
+    display: none;
+}
+
 /* Global Reset & Base Styling */
 * {
     margin: 0;
