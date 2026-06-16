@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker &amp; Publisher</title>
+    <meta name="description" content="A premium interactive dashboard for tracking Google Cloud BigQuery release notes. Easily filter, search, select, and craft posts to tweet about updates.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Background glow elements for rich visual aesthetic -->
+    <div class="glow-bg-1"></div>
+    <div class="glow-bg-2"></div>
+
+    <div class="app-container">
+        <!-- Sticky Header -->
+        <header class="app-header" id="main-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database logo-db"></i>
+                    <i class="fa-solid fa-bolt logo-lightning"></i>
+                </div>
+                <h1>BigQuery Release Notes</h1>
+            </div>
+            <div class="header-actions">
+                <div class="sync-info">
+                    <span class="sync-label">Last updated:</span>
+                    <span id="last-updated-time" class="sync-time">Never</span>
+                </div>
+                <button id="refresh-btn" class="btn btn-primary btn-refresh" aria-label="Refresh release notes">
+                    <i class="fa-solid fa-rotate-right btn-spinner" id="refresh-spinner"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="app-workspace">
+            <!-- Sidebar for Filters and Search -->
+            <aside class="sidebar-panel">
+                <div class="card filter-card">
+                    <h2>Filters &amp; Search</h2>
+                    
+                    <!-- Search Field -->
+                    <div class="form-group search-box">
+                        <label for="search-input">Keyword Search</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                            <input type="text" id="search-input" placeholder="Search updates..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- Category filter pills -->
+                    <div class="form-group">
+                        <label>Filter by Type</label>
+                        <div class="filter-pills" id="type-filter-group">
+                            <button class="pill-btn active" data-type="all" id="filter-all">
+                                <span class="pill-dot dot-all"></span> All Updates
+                            </button>
+                            <button class="pill-btn" data-type="feature" id="filter-feature">
+                                <span class="pill-dot dot-feature"></span> Features
+                            </button>
+                            <button class="pill-btn" data-type="issue" id="filter-issue">
+                                <span class="pill-dot dot-issue"></span> Issues
+                            </button>
+                            <button class="pill-btn" data-type="deprecation" id="filter-deprecation">
+                                <span class="pill-dot dot-deprecation"></span> Deprecated
+                            </button>
+                            <button class="pill-btn" data-type="changed" id="filter-changed">
+                                <span class="pill-dot dot-changed"></span> Changed
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Status stats -->
+                    <div class="stats-panel" id="stats-panel">
+                        <div class="stat-item">
+                            <span class="stat-value" id="stats-showing-count">0</span>
+                            <span class="stat-label">Displayed</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="stats-total-count">0</span>
+                            <span class="stat-label">Total</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes Feed -->
+            <main class="main-content">
+                <!-- Feed Heading -->
+                <div class="feed-header">
+                    <h2 id="feed-title">Latest Updates Feed</h2>
+                    <div class="feed-sort">
+                        <label for="sort-select">Sort:</label>
+                        <select id="sort-select" class="select-dropdown">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Feed container -->
+                <div class="updates-feed" id="updates-feed">
+                    <!-- Skeleton loaders will be inserted here on load -->
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Twitter Composer Modal (X Web Intent Draft Tool) -->
+    <div class="modal-backdrop hidden" id="tweet-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title-wrapper">
+                    <i class="fa-brands fa-x-twitter modal-icon"></i>
+                    <h2>Draft Post to X (Twitter)</h2>
+                </div>
+                <button class="modal-close-btn" id="close-modal-btn" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="source-update-preview">
+                    <span class="preview-label">Selected Update:</span>
+                    <div class="preview-details">
+                        <span id="modal-update-date" class="preview-date">June 15, 2026</span>
+                        <span id="modal-update-badge" class="badge">Feature</span>
+                    </div>
+                    <p id="modal-update-text" class="preview-text-content">Loading source text...</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="tweet-textarea" class="textarea-label">
+                        <span>Post Content</span>
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                    </label>
+                    <textarea id="tweet-textarea" rows="6" placeholder="What's happening? Compose your update here..."></textarea>
+                    <div id="char-warning" class="char-warning hidden">
+                        <i class="fa-solid fa-circle-exclamation"></i> Max limit (280 chars) exceeded. Text will be truncated on Twitter.
+                    </div>
+                </div>
+
+                <div class="modal-checkbox-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="include-link-checkbox" checked>
+                        <span class="checkmark"></span>
+                        Include release notes link
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="include-hashtags-checkbox" checked>
+                        <span class="checkmark"></span>
+                        Include hashtags (#BigQuery #GoogleCloud)
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="copy-tweet-btn">
+                    <i class="fa-regular fa-copy"></i> Copy Text
+                </button>
+                <button class="btn btn-twitter" id="publish-tweet-btn">
+                    <i class="fa-brands fa-x-twitter"></i> Post to X
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
